@@ -109,6 +109,25 @@ function createEl(type) {
 function createFragment() {
   return document.createDocumentFragment();
 }
+// 获取网址图标
+function getFavicon(url) {
+  try {
+    const { host } = new URL(url);
+    return `https://favicon.id/${host}`;
+  } catch (error) {
+    return '';
+  }
+}
+// 是否偏好减少动态效果
+function prefersReducedMotion() {
+  return !!(
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+// 区间随机整数
+function rand(min, max) {
+  return Math.floor(Math.random() * (max - min + 1) + min);
+}
 function loadImg(url) {
   return new Promise((resolve, reject) => {
     const oImg = document.createElement('img');

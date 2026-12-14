@@ -3,149 +3,238 @@
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <meta name="google" content="notranslate" />
-    <meta name="description" content="这是一个简洁的个人主页" />
-    <meta name="Keywords" content="home,主页" />
+    <meta name="description" content="一个极客风格的终端主页" />
+    <meta name="Keywords" content="home,主页,terminal" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0,user-scalable=0;"/> -->
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
-    <!-- <meta name="theme-color" content="#2979ff"> -->
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#040806" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-    <meta name="apple-mobile-web-app-title" content="assets" />
-    <title>homepage</title>
-    <link rel="stylesheet" href="/css/index.css" />
-    <link rel="stylesheet" href="/font/iconfont.css" />
-    <link rel="stylesheet icon" href="/favicon.ico" />
+    <meta name="apple-mobile-web-app-title" content="homepage" />
+    <title>root@zxecsm:~</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" data-src="/favicon.ico" sizes="any" />
+    <link
+      id="page_icon"
+      rel="icon"
+      type="image/svg+xml"
+      href="/img/favicon.svg"
+      data-src="/img/favicon.svg"
+    />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" data-src="/img/apple-touch-icon.png" />
+
+    <!-- 先按本地偏好把深浅色定下来，避免首屏白闪 -->
+    <script>
+      (function () {
+        var dark = true;
+        try {
+          var raw = localStorage.getItem('hello_dark');
+          var v = raw ? JSON.parse(decodeURIComponent(raw)).data : 1;
+          var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          dark = v === 1 || (v === 0 ? sysDark : v !== 2);
+        } catch (e) {}
+        if (dark) document.documentElement.classList.add('dark');
+      })();
+    </script>
+
+    <!-- 首屏兜底样式：等外部资源就绪后再淡入，避免白闪 -->
+    <style>
+      html {
+        background: #eef2ee;
+      }
+      html.dark {
+        background: #040806;
+      }
+      body {
+        margin: 0;
+        opacity: 0;
+        transition: opacity 0.25s ease;
+      }
+      html.ready body {
+        opacity: 1;
+      }
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #0a7d3f;
+        font: 14px/1.6 consolas, ui-monospace, monospace;
+        letter-spacing: 1px;
+        transition: opacity 0.3s ease;
+      }
+      html.dark #splash {
+        color: #3ef07f;
+      }
+      html.ready #splash {
+        opacity: 0;
+        pointer-events: none;
+      }
+    </style>
   </head>
   <body>
-    <div id="box"></div>
-    <div
-      id="change_mode_btn"
-      title="快捷键C"
-      class="iconfont icon-liantongwaiwang"
-    ></div>
-    <div id="alert_box"></div>
-    <script>
-      // 获取网址图标
-      function getFavicon(url) {
-        try {
-          const { host } = new URL(url);
-          return `https://favicon.id/${host}`;
-        } catch (error) {
-          return '';
+    <div id="splash">root@zxecsm:~# loading…</div>
+    <noscript>
+      <style>
+        #splash {
+          display: none;
         }
-      }
-      // 随机壁纸
-      window.addEventListener('load', () => {
-        const el = document.body;
-        const url = `https://hello.14860.eu.org/api/bg/r/${
-          window.innerWidth > 800 ? 'd' : 'm'
-        }`;
-        el.style.backgroundImage = `url(${url})`;
-        el.style.backgroundRepeat = 'no-repeat';
-        el.style.backgroundSize = 'cover';
-        el.style.backgroundPosition = 'center';
-        el.style.backgroundAttachment = 'fixed';
-      });
-      // 默认本地持久数据
-      const defaultLocalData = {
-        dark: 0, // 黑暗模式 0：随系统 1：开启 2：关闭
-        linkMode: 'row', // 排列模式 row: 横向 col：纵向
-        inputEffect: true, // 模拟输入 true：开 false：关
-      };
-      // 标头
-      const title = 'root@zxecsm:~# ';
-      // 结束语
-      const endWord = 'Welcome to my homepage';
-      // 命令和输出结果
-      const data = [
-        {
-          cmd: 'cat me.txt',
-          res: [
-            { type: 'text', name: 'hakuna matata🪄' },
-            {
-              type: 'link',
-              name: 'Github',
-              link: 'https://github.com/zxecsm',
-              logo: '/icon/github.png',
-              local: 'http://127.0.0.1:55555',
-            },
-            {
-              type: 'link',
-              name: 'Emial',
-              link: 'mailto:zxecsm@outlook.com',
-              logo: '/icon/email.png',
-            },
-          ],
-        },
-        {
-          cmd: `./links.sh`,
-          res: [
-            {
-              type: 'link',
-              name: '记事本',
-              link: '/page/notepad',
-              logo: '/icon/notepad.svg',
-            },
-            {
-              type: 'link',
-              name: '生成密码',
-              link: '/page/getpd',
-              logo: '/icon/pd.png',
-            },
-            {
-              type: 'link',
-              name: '2FA',
-              link: '/page/2fa',
-              logo: '/icon/2fa.svg',
-            },
-            {
-              type: 'link',
-              name: '数独',
-              link: '/page/suduku',
-              logo: '/icon/sudu.png',
-            },
-            {
-              type: 'link',
-              name: 'HTML转Markdown',
-              link: '/page/htom',
-              logo: '/icon/h.svg',
-            },
-            {
-              type: 'link',
-              name: '扫雷',
-              link: '/page/bomb',
-              logo: '/icon/bomb.svg',
-            },
-            {
-              type: 'link',
-              name: 'Bing',
-              link: 'https://bing.com',
-            },
-          ],
-        },
-        {
-          cmd: `./date.sh`,
-          res: [{ type: 'date', name: '日期' }],
-        },
-        {
-          cmd: './setting.sh',
-          res: [{ type: 'setting', name: '设置' }],
-        },
-      ];
-      const settingData = [
-        {
-          cmd: './settingList.sh',
-          res: [
-            { type: 'dark', name: '黑暗模式：' },
-            { type: 'linkMode', name: '排列模式：' },
-            { type: 'inputEffect', name: '模拟输入：' },
-            { type: 'back', name: '返回' },
-          ],
-        },
-      ];
+        body {
+          opacity: 1;
+        }
+      </style>
+      <p style="color: #ccc; font-family: monospace; text-align: center; padding: 4vh 6vw">
+        这个终端主页需要 JavaScript 才能启动 :)
+      </p>
+    </noscript>
+
+    <canvas id="bg" aria-hidden="true"></canvas>
+    <div id="crt" aria-hidden="true"></div>
+
+    <main class="term" id="term">
+      <div class="hud" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <header class="term-bar">
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="term-title">root@zxecsm:~</span>
+        <span class="term-actions">
+          <button class="bar-btn" id="btn_help" type="button" title="快捷键与命令（?）">?</button>
+          <button
+            class="bar-btn iconfont icon-liantongwaiwang"
+            id="change_mode_btn"
+            type="button"
+            title="本地 / 远程模式（C）"
+          ></button>
+        </span>
+      </header>
+
+      <div id="box"></div>
+
+      <form class="term-input" id="term_input" autocomplete="off">
+        <label class="prompt" for="cmd_input">
+          <span class="p-user" id="p_user">root</span><span class="p-sep">@</span><span class="p-host" id="p_host">zxecsm</span><span class="p-sep">:</span><span class="p-path" id="p_path">~</span><span class="p-sym">#</span>
+        </label>
+        <input
+          id="cmd_input"
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          placeholder="help / ls / neofetch …"
+        />
+        <div class="hints" id="cmd_hints" hidden></div>
+      </form>
+
+      <footer class="term-status">
+        <span class="status-left">
+          <span id="status_uptime">uptime 0s</span>
+          <span class="sep">·</span>
+          <span id="status_net">remote</span>
+        </span>
+        <span class="status-right">
+          <span id="status_clock">--:--:--</span>
+          <span class="sep">·</span>
+          <span id="status_ver">dev</span>
+        </span>
+      </footer>
+    </main>
+
+    <div id="alert_box"></div>
+
+    <script>
+      /**
+       * 版本化加载器：
+       * 1. 先读 /version.json 拿到版本号；
+       * 2. 所有 css / js 都带上 ?v=<版本号>，跳过浏览器强缓存；
+       * 3. 读不到 version.json 就退化成时间戳，保证永远拿到最新代码。
+       * 想手动刷新版本：改 /version.json 里的 version 即可（页面会自动热更新）。
+       */
+      (function () {
+        var CSS = ['/font/iconfont.css', '/css/index.css'];
+        var JS = [
+          '/js/config.js',
+          '/js/utils.js',
+          '/js/audio.js',
+          '/js/bg.js',
+          '/js/term.js',
+          '/js/index.js',
+        ];
+        var started = false;
+
+        function reveal() {
+          document.documentElement.classList.add('ready');
+        }
+
+        function boot(version, isFallback) {
+          if (started) return;
+          started = true;
+
+          var v = String(version);
+          window.__APP_VERSION__ = v;
+          window.__VERSION_FALLBACK__ = !!isFallback;
+
+          // 图标也带上版本号，换图标后同样能热更新
+          document.querySelectorAll('link[data-src]').forEach(function (link) {
+            link.href = link.getAttribute('data-src') + '?v=' + encodeURIComponent(v);
+          });
+
+          var pending = CSS.length;
+          var revealTimer = setTimeout(reveal, 1500);
+
+          CSS.forEach(function (href) {
+            var link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = href + '?v=' + encodeURIComponent(v);
+            link.onload = link.onerror = function () {
+              pending -= 1;
+              if (pending <= 0) {
+                clearTimeout(revealTimer);
+                reveal();
+              }
+            };
+            document.head.appendChild(link);
+          });
+
+          JS.forEach(function (src) {
+            var script = document.createElement('script');
+            script.src = src + '?v=' + encodeURIComponent(v);
+            script.async = false;
+            document.body.appendChild(script);
+          });
+        }
+
+        var settled = false;
+        function fallback() {
+          if (settled) return;
+          settled = true;
+          boot(Date.now(), true);
+        }
+
+        var timer = setTimeout(fallback, 1500);
+
+        if (typeof fetch === 'function') {
+          fetch('/version.json?t=' + Date.now(), { cache: 'no-store' })
+            .then(function (res) {
+              if (!res.ok) throw new Error('version not found');
+              return res.json();
+            })
+            .then(function (data) {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              var version = data && data.version ? data.version : Date.now();
+              boot(version, !(data && data.version));
+            })
+            .catch(function () {
+              clearTimeout(timer);
+              fallback();
+            });
+        } else {
+          fallback();
+        }
+      })();
     </script>
-    <script src="/js/utils.js"></script>
-    <script src="/js/index.js"></script>
   </body>
 </html>
