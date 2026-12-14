@@ -29,35 +29,37 @@ const Term = (() => {
     ls: {
       desc: '列出当前目录的内容',
       run() {
-        output('me.txt    tools.txt    date.sh    setting.sh    links.sh');
+        output(blockFiles().concat(['date.sh', 'setting.sh']).join('    '));
       },
     },
     cat: {
-      desc: '查看文件内容：cat me.txt | cat tools.txt',
+      desc: '查看文件内容：cat <文件名>（ls 看有哪些）',
       run(args) {
         const file = (args[0] || '').toLowerCase();
         if (!file) {
-          output('cat: 缺少文件名，试试 cat me.txt');
+          output('cat: 缺少文件名，试试 cat ' + (blockFiles()[0] || 'me.txt'));
           return;
         }
-        if (file === 'me.txt' || file === 'me') {
-          output(CONFIG.motto, 'accent');
-          appendResBox(CONFIG.social.map(toResLink));
+        const block = findBlock(file);
+        if (!block) {
+          output(`cat: ${file}: 没有这个文件`);
           return;
         }
-        if (file === 'tools.txt' || file === 'tools') {
-          output('本地工具：', 'accent');
-          appendResBox(CONFIG.tools.map(toResLink));
-          return;
-        }
-        output(`cat: ${file}: 没有这个文件`);
+        const rows = blockRows(block);
+        if (!rows.length) output('(空文件)');
+        else appendResBox(rows);
       },
     },
     links: {
-      desc: '直接列出一堆常用链接',
+      desc: '列出所有内容块里的链接',
       run() {
-        output('本地工具：', 'accent');
-        appendResBox(CONFIG.tools.map(toResLink));
+        const items = blocks().reduce((all, block) => all.concat((block.items || []).map(toResLink)), []);
+        if (!items.length) {
+          output('还没有配置链接');
+          return;
+        }
+        output('所有链接：', 'accent');
+        appendResBox(items);
       },
     },
     date: {
@@ -211,12 +213,40 @@ const Term = (() => {
     './setting.sh': 'setting',
     'setting.sh': 'setting',
     './settinglist.sh': 'setting',
-    './me.sh': 'cat me.txt',
   };
 
   /* ---------------- 工具 ---------------- */
   function toResLink(item) {
     return { type: 'link', name: item.name, link: item.url, logo: item.icon, local: item.local };
+  }
+
+  /* ---------------- 首页内容块 ---------------- */
+  function blocks() {
+    return (CONFIG.blocks || []).filter((block) => block && !block.hidden);
+  }
+
+  function blockFiles() {
+    return blocks()
+      .map((block) => block.file)
+      .filter(Boolean);
+  }
+
+  function blockRows(block) {
+    const rows = [];
+    const texts = block.text == null ? [] : [].concat(block.text);
+    texts.forEach((text) => rows.push({ type: 'text', text: String(text) }));
+    (block.items || []).forEach((item) => rows.push(toResLink(item)));
+    return rows;
+  }
+
+  function findBlock(name) {
+    const raw = String(name || '').toLowerCase().replace(/^\.\//, '');
+    if (!raw) return null;
+    const bare = raw.replace(/\.(txt|sh|md)$/, '');
+    return blocks().find((block) => {
+      const file = String(block.file || '').toLowerCase();
+      return file === raw || file.replace(/\.(txt|sh|md)$/, '') === bare;
+    });
   }
 
   function commandNames() {
@@ -256,7 +286,18 @@ const Term = (() => {
 
   async function exec(line) {
     const parts = line.trim().split(/\s+/);
-    const cmd = lookup(parts[0]);
+    const raw = parts[0];
+
+    // 首页里显示的文件名 / 脚本名可以原样敲
+    if (raw && (raw.startsWith('./') || raw.includes('.'))) {
+      const block = findBlock(raw);
+      if (block) {
+        await COMMANDS.cat.run([block.file]);
+        return;
+      }
+    }
+
+    const cmd = lookup(raw);
     if (!cmd) {
       output(`zxecsm-sh: command not found: ${parts[0]}`);
       output('输入 help 看看到底有哪些命令');
@@ -277,7 +318,7 @@ const Term = (() => {
       // 参数补全
       const [cmd, partial] = value.trim().split(/\s+/);
       const argMap = {
-        cat: ['me.txt', 'tools.txt'],
+        cat: blockFiles(),
         theme: ['dark', 'light', 'auto'],
         set: ['bg', 'accent', 'sound', 'input'],
         ping: [],

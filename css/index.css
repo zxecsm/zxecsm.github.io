@@ -509,6 +509,11 @@ html:not(.dark) #crt::after {
   color: var(--fg);
 }
 
+/* 每个内容块的第一行当标题，用强调色 */
+.res_box .res:first-child .text {
+  color: var(--accent-ink);
+}
+
 .res .dateinfo {
   color: var(--fg);
   opacity: 0.9;

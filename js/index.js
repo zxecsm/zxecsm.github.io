@@ -353,11 +353,33 @@ async function appendResBox(res) {
   return wrap;
 }
 
+/* ---------------- 首页内容块 ---------------- */
+function blockRows(block) {
+  const rows = [];
+  const texts = block.text == null ? [] : [].concat(block.text);
+  texts.forEach((text) => rows.push({ type: 'text', text: String(text) }));
+  (block.items || []).forEach((item) => rows.push(toResLink(item)));
+  return rows;
+}
+
+function blockCommand(block) {
+  if (block.cmd) return block.cmd;
+  const file = block.file || 'block.txt';
+  return /\.sh$/i.test(file) ? './' + file : 'cat ' + file;
+}
+
+function homeBlocks() {
+  return (CONFIG.blocks || []).filter((block) => block && !block.hidden);
+}
+
 /* ---------------- 首页命令 ---------------- */
 function homeCommands() {
+  const blocks = homeBlocks()
+    .map((block) => ({ cmd: blockCommand(block), res: () => blockRows(block) }))
+    .filter((item) => item.res().length);
+
   return [
-    { cmd: 'cat me.txt', res: () => [{ type: 'text', text: CONFIG.motto }, ...CONFIG.social.map(toResLink)] },
-    { cmd: './links.sh', res: () => CONFIG.tools.map(toResLink) },
+    ...blocks,
     { cmd: './date.sh', res: () => [{ type: 'date' }] },
     { cmd: './setting.sh', res: () => [{ type: 'action', action: 'setting', text: '设置' }] },
   ];

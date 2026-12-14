@@ -21,9 +21,8 @@ js/config.js
 | 配置 | 作用 |
 | --- | --- |
 | `prompt` | 提示符 `root@zxecsm:~#` 和 neofetch 里的 user@host |
-| `motto` / `endWord` | `cat me.txt` 的输出、首页结尾那句话 |
-| `social` | 社交 / 联系方式，`{ name, url, icon?, local? }` |
-| `tools` | 工具箱链接，**加一行就多一个入口**（`ls`、`links` 命令也会跟着变） |
+| `blocks` | **首页内容块**：每块一段「命令 + 输出」，想加几块加几块 |
+| `endWord` | 首页结尾那句话 |
 | `backgrounds` / `accents` | 背景和强调色选项，加一项设置面板和 `set` 命令里就多一个 |
 | `defaults` | 首次访问时的默认偏好（深色、排列、动画、背景、音色、音效） |
 | `settings` | 设置面板里显示哪些条目、什么顺序 |
@@ -31,12 +30,38 @@ js/config.js
 | `boot` | 开机自检那几行（`{ver}` 会替换成当前版本号） |
 | `ascii` | neofetch 左边的 ASCII 头图 |
 
+### 首页内容块 `blocks`
+
+一个对象 = 首页上一屏「命令 + 输出」，按数组顺序往下播，复制粘贴就能加：
+
+```js
+blocks: [
+  {
+    file: 'me.txt', // .txt 显示为 cat me.txt；.sh 显示为 ./xxx.sh
+    text: 'hakuna matata🪄', // 可选，字符串或字符串数组；第一行会高亮
+    items: [
+      // 可选，链接/条目：name、url、icon?、local?
+      { name: 'Github', url: 'https://github.com/zxecsm', icon: '/icon/github.png' },
+    ],
+  },
+  {
+    file: 'projects.txt',
+    text: ['- 项目一：……', '- 项目二：……'],
+  },
+]
+```
+
+- `cmd` 可选，完全自定义显示的命令（比如 `'watch ./status.sh'`），优先级高于 `file`；
+- `hidden: true` 可以让某块暂时不显示；
+- 块里的文件名在终端里也能用：`ls` 会列出来，`cat projects.txt`、`./links.sh` 都能直接敲；
+- `links` 命令会汇总所有块里的链接。
+
 ## 版本与“改了马上生效”
 
 `version.json` 是唯一需要额外动的地方：
 
 ```json
-{ "version": "2.11.0", "build": "2026-12-14" }
+{ "version": "2.12.0", "build": "2026-12-14" }
 ```
 
 - 页面所有 `css` / `js` / 图标都由 `index.html` 里的加载器带上 `?v=<version>`，绕过浏览器强缓存；

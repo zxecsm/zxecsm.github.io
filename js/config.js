@@ -16,38 +16,53 @@ const CONFIG = {
   },
 
   /* ---------- 首页文案 ---------- */
-  motto: 'hakuna matata🪄',
   endWord: 'Welcome to my homepage',
 
-  /* ---------- 社交 / 联系方式 ----------
-   * name  显示文字
-   * url   链接地址
-   * icon  可选，不填会自动抓取网站 favicon
-   * local 可选，本地模式下使用这个地址
+  /* ---------- 首页内容块 ----------
+   * 首页按顺序执行这些“命令”，每个对象就是一段「命令 + 输出」。
+   * 想加几块就加几块：复制一个对象，改 file / text / items 即可。
+   *
+   * file   必填，文件名：.txt 显示成 cat xxx.txt，.sh 显示成 ./xxx.sh
+   * text   可选，字符串或字符串数组，显示成普通文字行（第一行会高亮）
+   * items  可选，条目数组：{ name, url, icon?, local? }
+   * cmd    可选，完全自定义显示的命令（优先于 file），比如 'watch ./status.sh'
    */
-  social: [
+  blocks: [
     {
-      name: 'Github',
-      url: 'https://github.com/zxecsm',
-      icon: '/icon/github.png',
-      local: 'http://127.0.0.1:55555',
+      file: 'me.txt',
+      text: 'hakuna matata🪄',
+      items: [
+        {
+          name: 'Github',
+          url: 'https://github.com/zxecsm',
+          icon: '/icon/github.png',
+          local: 'http://127.0.0.1:55555',
+        },
+        {
+          name: 'Email',
+          url: 'mailto:zxecsm@outlook.com',
+          icon: '/icon/email.png',
+        },
+      ],
     },
     {
-      name: 'Email',
-      url: 'mailto:zxecsm@outlook.com',
-      icon: '/icon/email.png',
+      file: 'links.sh',
+      items: [
+        { name: '记事本', url: '/page/notepad', icon: '/icon/notepad.svg' },
+        { name: '生成密码', url: '/page/getpd', icon: '/icon/pd.png' },
+        { name: '2FA', url: '/page/2fa', icon: '/icon/2fa.svg' },
+        { name: '数独', url: '/page/suduku', icon: '/icon/sudu.png' },
+        { name: 'HTML转Markdown', url: '/page/htom', icon: '/icon/h.svg' },
+        { name: '扫雷', url: '/page/bomb', icon: '/icon/bomb.svg' },
+        { name: 'Bing', url: 'https://bing.com' },
+      ],
     },
-  ],
-
-  /* ---------- 工具箱：本地页面或常去的站点 ---------- */
-  tools: [
-    { name: '记事本', url: '/page/notepad', icon: '/icon/notepad.svg' },
-    { name: '生成密码', url: '/page/getpd', icon: '/icon/pd.png' },
-    { name: '2FA', url: '/page/2fa', icon: '/icon/2fa.svg' },
-    { name: '数独', url: '/page/suduku', icon: '/icon/sudu.png' },
-    { name: 'HTML转Markdown', url: '/page/htom', icon: '/icon/h.svg' },
-    { name: '扫雷', url: '/page/bomb', icon: '/icon/bomb.svg' },
-    { name: 'Bing', url: 'https://bing.com' },
+    // 再加一块的写法示例（取消注释就能用）：
+    // {
+    //   file: 'projects.txt',
+    //   text: ['- zxecsm.github.io：你现在看到的这个终端主页', '- 更多项目还在写…'],
+    //   items: [{ name: 'GitHub', url: 'https://github.com/zxecsm' }],
+    // },
   ],
 
   /* ---------- 背景与强调色 ----------
